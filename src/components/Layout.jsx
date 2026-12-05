@@ -4,13 +4,28 @@ import Header from "./Header.jsx";
 import Footer from "./Footer.jsx";
 import AppModals from "./AppModals.jsx";
 import OrderDialog from "./OrderDialog.jsx";
+import CartModal from "./CartModal.jsx";
+import { useCart } from "../context/CartContext.jsx";
+import { formatPrice } from "../data/products.js";
 
 export default function Layout() {
   const { pathname } = useLocation();
-  const [modal, setModal] = useState(null); // "favorites" | "account" | "phone" | "support" | null
+  const [modal, setModal] = useState(null); // "favorites" | "account" | "phone" | "support" | "cart" | null
   const [orderOpen, setOrderOpen] = useState(false);
   const [orderProduct, setOrderProduct] = useState("");
   const [sent, setSent] = useState(false);
+  const cart = useCart();
+  const [scrolled, setScrolled] = useState(0); // 0..100
+
+  useEffect(() => {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setScrolled(max > 0 ? (window.scrollY / max) * 100 : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
 
   const closeModal = useCallback(() => setModal(null), []);
   const closeOrder = useCallback(() => setOrderOpen(false), []);
@@ -33,6 +48,8 @@ export default function Layout() {
 
   return (
     <>
+      <div className="scroll-progress" style={{ width: `${scrolled}%` }} />
+
       <Header onOpenModal={setModal} />
 
       <Outlet context={{ openOrder }} />
@@ -42,6 +59,14 @@ export default function Layout() {
       <Footer onOpenModal={setModal} />
 
       <AppModals modal={modal} onClose={closeModal} />
+      <CartModal
+        open={modal === "cart"}
+        onClose={closeModal}
+        onCheckout={() => {
+          closeModal();
+          openOrder(`Корзина: ${cart.count} шт. на ${formatPrice(cart.total)}`);
+        }}
+      />
       <OrderDialog
         open={orderOpen}
         product={orderProduct}
@@ -50,7 +75,7 @@ export default function Layout() {
       />
 
       <button
-        className="btn-top"
+        className={"btn-top" + (scrolled > 5 ? " btn-top--show" : "")}
         type="button"
         aria-label="Вернуться наверх"
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}

@@ -2,11 +2,13 @@ import { useEffect } from "react";
 import { Link, useOutletContext, useParams } from "react-router-dom";
 import { getProductById, formatPrice } from "../data/products.js";
 import NotFoundPage from "./NotFoundPage.jsx";
+import { useCart } from "../context/CartContext.jsx";
 
 export default function ProductPage() {
   const { openOrder } = useOutletContext();
   const { id } = useParams();
   const product = getProductById(id);
+  const { add } = useCart();
 
   useEffect(() => {
     if (product) document.title = `${product.title} — ShopChop`;
@@ -20,14 +22,22 @@ export default function ProductPage() {
   return (
     <main>
       <nav className="breadcrumbs" aria-label="Хлебные крошки">
-        <Link className="breadcrumbs__link" to="/">Главная</Link>{" "}
-        <Link className="breadcrumbs__link" to="/catalog">Каталог</Link>
+        <Link className="breadcrumbs__link" to="/">
+          Главная
+        </Link>{" "}
+        <Link className="breadcrumbs__link" to="/catalog">
+          Каталог
+        </Link>
         <span className="breadcrumbs__current">{product.title}</span>
       </nav>
 
       <section className="section product-page">
         <div className="product-page__media">
-          <img className="product-page__image" src={product.image} alt={product.alt} />
+          <img
+            className="product-page__image"
+            src={product.image}
+            alt={product.alt}
+          />
         </div>
 
         <div className="product-page__info">
@@ -46,8 +56,17 @@ export default function ProductPage() {
 
           <p className="product-page__text">{product.description}</p>
 
+          <button
+            className="button button--primary"
+            type="button"
+            onClick={() => add(product.id)}
+          >
+            В корзину
+          </button>
           <div className="product-page__actions">
-            <Link className="button button--secondary" to="/catalog">Назад в каталог</Link>
+            <Link className="button button--secondary" to="/catalog">
+              Назад в каталог
+            </Link>
             <button
               className="button button--primary"
               type="button"

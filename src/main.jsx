@@ -1,16 +1,13 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
-import App from "./App.jsx";
-import { FavoritesProvider } from "./context/FavoritesContext.jsx";
-import "./styles/style.css";
+import { ToastProvider } from "./context/ToastContext.jsx";
+import { CartProvider } from "./context/CartContext.jsx";
 
-ReactDOM.createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <BrowserRouter>
-      <FavoritesProvider>
+// ...
+<BrowserRouter>
+  <ToastProvider>
+    <FavoritesProvider>
+      <CartProvider>
         <App />
-      </FavoritesProvider>
-    </BrowserRouter>
-  </React.StrictMode>
-);
+      </CartProvider>
+    </FavoritesProvider>
+  </ToastProvider>
+</BrowserRouter>;
